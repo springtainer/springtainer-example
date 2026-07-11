@@ -179,7 +179,7 @@
         <version>${maven-compiler-plugin.version}</version>
         <configuration>
           <release>${java.version}</release>
-          <!-- needed so Spring MVC can resolve @PathVariable/@RequestParam names via reflection without explicit annotation values -->
+          <!-- Needed so Spring MVC can resolve @PathVariable/@RequestParam names without explicit annotation values -->
           <parameters>true</parameters>
           <annotationProcessorPaths>
             <path>
@@ -200,9 +200,7 @@
               <goal>repackage</goal>
             </goals>
             <configuration>
-              <!-- keeps the plain jar (with classes at the root) as the project's main artifact, since maven-failsafe-plugin uses that
-                   artifact for the IT classpath - without this, failsafe resolves the repackaged executable jar instead, whose classes are
-                   nested under BOOT-INF/classes and are therefore not loadable as a normal classpath entry -->
+              <!-- Keeps the plain jar as the main artifact for maven-failsafe-plugin; its classes are otherwise nested under BOOT-INF/classes -->
               <classifier>exec</classifier>
             </configuration>
           </execution>
@@ -246,10 +244,8 @@
         </configuration>
       </plugin>
       <plugin>
-        <!-- On-the-fly agent instrumentation only (no offline instrument/restore-instrumented-classes): those goals leave target/classes
-             permanently instrumented whenever a build stops short of the "package" phase - which is exactly what spring-boot:run does (it
-             forks the lifecycle only up to test-compile) - crashing the app at startup with a ClassNotFoundException for the jacoco agent
-             runtime, since that's a test-scope-only dependency not present on the plain runtime classpath. -->
+        <!-- On-the-fly agent only: offline instrument/restore-instrumented-classes would leave target/classes permanently
+             instrumented whenever spring-boot:run stops the lifecycle at test-compile, breaking app startup -->
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
