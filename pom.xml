@@ -214,10 +214,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${maven-surefire-plugin.version}</version>
         <configuration>
-          <argLine>-Duser.timezone=Europe/Berlin</argLine>
-          <systemPropertyVariables>
-            <jacoco-agent.destfile>target/jacoco.exec</jacoco-agent.destfile>
-          </systemPropertyVariables>
+          <argLine>@{argLine} -Duser.timezone=Europe/Berlin</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -225,6 +222,7 @@
         <artifactId>maven-failsafe-plugin</artifactId>
         <version>${maven-failsafe-plugin.version}</version>
         <configuration>
+          <argLine>@{failsafeArgLine} -Duser.timezone=Europe/Berlin</argLine>
           <reportsDirectory>target/surefire-reports</reportsDirectory>
         </configuration>
         <executions>
@@ -248,78 +246,44 @@
         </configuration>
       </plugin>
       <plugin>
+        <!-- On-the-fly agent instrumentation only (no offline instrument/restore-instrumented-classes): those goals leave target/classes
+             permanently instrumented whenever a build stops short of the "package" phase - which is exactly what spring-boot:run does (it
+             forks the lifecycle only up to test-compile) - crashing the app at startup with a ClassNotFoundException for the jacoco agent
+             runtime, since that's a test-scope-only dependency not present on the plain runtime classpath. -->
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
         <executions>
           <execution>
-            <id>default-instrument</id>
-            <goals>
-              <goal>instrument</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>default-restore-instrumented-classes</id>
-            <goals>
-              <goal>restore-instrumented-classes</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>default-report</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>report</goal>
-            </goals>
-            <configuration>
-              <dataFile>target/jacoco-ut.exec</dataFile>
-              <outputDirectory>target/jacoco-ut</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>integration-test-report</id>
-            <phase>post-integration-test</phase>
-            <goals>
-              <goal>report</goal>
-            </goals>
-            <configuration>
-              <dataFile>target/jacoco-it.exec</dataFile>
-              <outputDirectory>target/jacoco-it</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>agent</id>
+            <id>prepare-agent</id>
             <goals>
               <goal>prepare-agent</goal>
             </goals>
           </execution>
           <execution>
-            <id>merge-results</id>
-            <phase>verify</phase>
+            <id>prepare-agent-integration</id>
+            <phase>pre-integration-test</phase>
             <goals>
-              <goal>merge</goal>
+              <goal>prepare-agent-integration</goal>
             </goals>
             <configuration>
-              <fileSets>
-                <fileSet>
-                  <directory>target</directory>
-                  <includes>
-                    <include>*.exec</include>
-                  </includes>
-                </fileSet>
-              </fileSets>
-              <destFile>target/jacoco.exec</destFile>
+              <destFile>target/jacoco-it.exec</destFile>
+              <propertyName>failsafeArgLine</propertyName>
             </configuration>
           </execution>
           <execution>
-            <id>post-merge-report</id>
-            <phase>verify</phase>
+            <id>report</id>
+            <phase>test</phase>
             <goals>
               <goal>report</goal>
             </goals>
-            <configuration>
-              <dataFile>target/jacoco.exec</dataFile>
-              <outputDirectory>target/site/jacoco</outputDirectory>
-            </configuration>
+          </execution>
+          <execution>
+            <id>report-integration</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report-integration</goal>
+            </goals>
           </execution>
         </executions>
       </plugin>
