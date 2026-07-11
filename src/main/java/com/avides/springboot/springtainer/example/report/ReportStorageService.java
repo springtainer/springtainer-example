@@ -1,48 +1,49 @@
 package com.avides.springboot.springtainer.example.report;
 
+import static com.avides.springboot.springtainer.example.config.S3Config.REPORTS_BUCKET;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.amazonaws.Protocol;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.avides.springboot.springtainer.awss3mock.AmazonS3Helper;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ReportStorageService
 {
-    private static final String BUCKET = "reports";
-
     private final AmazonS3 amazonS3;
-
-    public ReportStorageService(@Value("${embedded.container.awss3mock.endpoint.http.url}") String endpoint)
-    {
-        this.amazonS3 = AmazonS3Helper.buildAmazonS3(endpoint, Protocol.HTTP);
-
-        if (!amazonS3.doesBucketExistV2(BUCKET))
-        {
-            amazonS3.createBucket(BUCKET);
-        }
-    }
 
     public void storeReport(long productId, String content)
     {
         var bytes = content.getBytes(StandardCharsets.UTF_8);
         var metadata = new ObjectMetadata();
         metadata.setContentLength(bytes.length);
-        amazonS3.putObject(BUCKET, reportKey(productId), new ByteArrayInputStream(bytes), metadata);
+        amazonS3.putObject(REPORTS_BUCKET, reportKey(productId), new ByteArrayInputStream(bytes), metadata);
     }
 
-    public String fetchReport(long productId)
+    public Optional<String> fetchReport(long productId)
     {
-        try (var object = amazonS3.getObject(BUCKET, reportKey(productId)))
+        try (var object = amazonS3.getObject(REPORTS_BUCKET, reportKey(productId)))
         {
-            return new String(object.getObjectContent().readAllBytes(), StandardCharsets.UTF_8);
+            return Optional.of(new String(object.getObjectContent().readAllBytes(), StandardCharsets.UTF_8));
+        }
+        catch (AmazonS3Exception e)
+        {
+            if (e.getStatusCode() == 404)
+            {
+                return Optional.empty();
+            }
+
+            throw e;
         }
         catch (IOException e)
         {

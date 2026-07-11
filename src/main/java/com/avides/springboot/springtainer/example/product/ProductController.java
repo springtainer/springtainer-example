@@ -53,8 +53,8 @@ public class ProductController
     }
 
     @GetMapping("/{id}/report")
-    public String report(@PathVariable long id)
+    public ResponseEntity<String> report(@PathVariable long id)
     {
-        return reportStorageService.fetchReport(id);
+        return reportStorageService.fetchReport(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
