@@ -37,13 +37,13 @@
     <!-- Spring -->
     <spring-boot.version>3.5.16</spring-boot.version>
     <!-- Other -->
-    <springtainer-rabbitmq.version>2.1.0</springtainer-rabbitmq.version>
-    <springtainer-mysql.version>2.1.0</springtainer-mysql.version>
-    <springtainer-mongodb.version>2.1.0</springtainer-mongodb.version>
-    <springtainer-redis.version>2.1.0</springtainer-redis.version>
-    <springtainer-elasticsearch.version>3.1.0</springtainer-elasticsearch.version>
-    <springtainer-mockserver.version>2.1.0</springtainer-mockserver.version>
-    <springtainer-awss3mock.version>3.1.0</springtainer-awss3mock.version>
+    <springtainer-rabbitmq.version>2.1.1</springtainer-rabbitmq.version>
+    <springtainer-mysql.version>2.1.1</springtainer-mysql.version>
+    <springtainer-mongodb.version>2.1.1</springtainer-mongodb.version>
+    <springtainer-redis.version>2.1.1</springtainer-redis.version>
+    <springtainer-elasticsearch.version>3.1.1</springtainer-elasticsearch.version>
+    <springtainer-mockserver.version>2.1.1</springtainer-mockserver.version>
+    <springtainer-awss3mock.version>3.1.1</springtainer-awss3mock.version>
     <s3.version>2.46.18</s3.version>
     <lombok.version>1.18.46</lombok.version>
     <!-- Testing -->
