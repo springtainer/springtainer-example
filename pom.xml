@@ -43,8 +43,8 @@
     <springtainer-redis.version>2.0.8</springtainer-redis.version>
     <springtainer-elasticsearch.version>3.0.10</springtainer-elasticsearch.version>
     <springtainer-mockserver.version>2.0.11</springtainer-mockserver.version>
-    <springtainer-awss3mock.version>2.0.9</springtainer-awss3mock.version>
-    <aws-java-sdk-s3.version>1.12.435</aws-java-sdk-s3.version>
+    <springtainer-awss3mock.version>3.0.0</springtainer-awss3mock.version>
+    <s3.version>2.46.0</s3.version>
     <lombok.version>1.18.46</lombok.version>
     <!-- Testing -->
     <jacoco.version>0.8.15</jacoco.version>
@@ -109,9 +109,9 @@
       <version>${springtainer-awss3mock.version}</version>
     </dependency>
     <dependency>
-      <groupId>com.amazonaws</groupId>
-      <artifactId>aws-java-sdk-s3</artifactId>
-      <version>${aws-java-sdk-s3.version}</version>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+      <version>${s3.version}</version>
     </dependency>
 
     <!-- Application -->

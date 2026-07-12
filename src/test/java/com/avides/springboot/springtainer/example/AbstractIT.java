@@ -11,11 +11,14 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import com.amazonaws.services.s3.AmazonS3;
 import com.avides.springboot.springtainer.example.auditlog.AuditLogRepository;
 import com.avides.springboot.springtainer.example.config.RabbitConfig;
 import com.avides.springboot.springtainer.example.config.S3Config;
 import com.avides.springboot.springtainer.example.product.ProductDocument;
+
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -40,7 +43,7 @@ public abstract class AbstractIT
     private AmqpAdmin amqpAdmin;
 
     @Autowired
-    private AmazonS3 amazonS3;
+    private S3Client s3Client;
 
     @AfterEach
     void cleanupMysql()
@@ -80,8 +83,9 @@ public abstract class AbstractIT
     @AfterEach
     void cleanupS3()
     {
-        amazonS3.listObjectsV2(S3Config.REPORTS_BUCKET)
-            .getObjectSummaries()
-            .forEach(summary -> amazonS3.deleteObject(S3Config.REPORTS_BUCKET, summary.getKey()));
+        var request = ListObjectsV2Request.builder().bucket(S3Config.REPORTS_BUCKET).build();
+        s3Client.listObjectsV2(request)
+            .contents()
+            .forEach(object -> s3Client.deleteObject(DeleteObjectRequest.builder().bucket(S3Config.REPORTS_BUCKET).key(object.key()).build()));
     }
 }

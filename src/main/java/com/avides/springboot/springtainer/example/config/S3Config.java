@@ -4,9 +4,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.amazonaws.Protocol;
-import com.amazonaws.services.s3.AmazonS3;
 import com.avides.springboot.springtainer.awss3mock.AmazonS3Helper;
+import com.avides.springboot.springtainer.awss3mock.Protocol;
+
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
+import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
+import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 
 @Configuration
 public class S3Config
@@ -14,15 +18,19 @@ public class S3Config
     public static final String REPORTS_BUCKET = "reports";
 
     @Bean
-    public AmazonS3 amazonS3(@Value("${embedded.container.awss3mock.endpoint.http.url}") String endpoint)
+    public S3Client s3Client(@Value("${embedded.container.awss3mock.endpoint.http.url}") String endpoint)
     {
-        var amazonS3 = AmazonS3Helper.buildAmazonS3(endpoint, Protocol.HTTP);
+        var s3Client = AmazonS3Helper.buildS3Client(endpoint, Protocol.HTTP);
 
-        if (!amazonS3.doesBucketExistV2(REPORTS_BUCKET))
+        try
         {
-            amazonS3.createBucket(REPORTS_BUCKET);
+            s3Client.headBucket(HeadBucketRequest.builder().bucket(REPORTS_BUCKET).build());
+        }
+        catch (NoSuchBucketException e)
+        {
+            s3Client.createBucket(CreateBucketRequest.builder().bucket(REPORTS_BUCKET).build());
         }
 
-        return amazonS3;
+        return s3Client;
     }
 }
