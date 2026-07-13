@@ -68,7 +68,6 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
-      <version>${lombok.version}</version>
       <scope>provided</scope>
     </dependency>
 
@@ -158,7 +157,6 @@
     <dependency>
       <groupId>org.awaitility</groupId>
       <artifactId>awaitility</artifactId>
-      <version>${awaitility.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -178,7 +176,6 @@
         <version>${maven-compiler-plugin.version}</version>
         <configuration>
           <release>${java.version}</release>
-          <!-- Needed so Spring MVC can resolve @PathVariable/@RequestParam names without explicit annotation values -->
           <parameters>true</parameters>
           <annotationProcessorPaths>
             <path>
