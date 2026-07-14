@@ -34,8 +34,10 @@ public class ReportStorageService
         try
         {
             var request = GetObjectRequest.builder().bucket(REPORTS_BUCKET).key(reportKey(productId)).build();
-            var content = s3Client.getObject(request).readAllBytes();
-            return Optional.of(new String(content, StandardCharsets.UTF_8));
+            try (var responseStream = s3Client.getObject(request))
+            {
+                return Optional.of(new String(responseStream.readAllBytes(), StandardCharsets.UTF_8));
+            }
         }
         catch (NoSuchKeyException e)
         {
