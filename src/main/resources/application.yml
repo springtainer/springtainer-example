@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: springtainer-example
+  datasource:
+    url: ${embedded.container.mysql.url}
+    username: root
+    password: ${embedded.container.mysql.root-password}
+  sql:
+    init:
+      mode: always
+  data:
+    mongodb:
+      uri: mongodb://${embedded.container.mongodb.host}:${embedded.container.mongodb.port}/springtainer-example
+    redis:
+      host: ${embedded.container.redis.host}
+      port: ${embedded.container.redis.port}
+  rabbitmq:
+    addresses: ${embedded.container.rabbitmq.host}:${embedded.container.rabbitmq.port}
+
+server:
+  port: 8080
