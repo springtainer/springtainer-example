@@ -1,5 +1,10 @@
 # springtainer-example
 
+[![Release](https://github.com/springtainer/springtainer-example/actions/workflows/release.yml/badge.svg)](https://github.com/springtainer/springtainer-example/actions/workflows/release.yml)
+[![Nightly build](https://github.com/springtainer/springtainer-example/actions/workflows/nightly.yml/badge.svg)](https://github.com/springtainer/springtainer-example/actions/workflows/nightly.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=springtainer_springtainer-example&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=springtainer_springtainer-example)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=springtainer_springtainer-example&metric=coverage)](https://sonarcloud.io/summary/new_code?id=springtainer_springtainer-example)
+
 A runnable Spring Boot application that demonstrates all [springtainer](https://github.com/springtainer) embedded test containers working together in one coherent example, and serves as an internal testing ground for the springtainer maintainers when verifying larger changes (so they don't have to reach for an unrelated downstream application).
 
 ## What it demonstrates
