@@ -1,12 +1,14 @@
 package com.avides.springboot.springtainer.example;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.amqp.core.AmqpAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -16,12 +18,15 @@ import com.avides.springboot.springtainer.example.config.RabbitConfig;
 import com.avides.springboot.springtainer.example.config.S3Config;
 import com.avides.springboot.springtainer.example.product.ProductDocument;
 
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 public abstract class AbstractIT
 {
     @Autowired
@@ -31,7 +36,7 @@ public abstract class AbstractIT
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
-    private ElasticsearchOperations elasticsearchOperations;
+    private ElasticsearchClient elasticsearchClient;
 
     @Autowired
     private AuditLogRepository auditLogRepository;
@@ -52,11 +57,10 @@ public abstract class AbstractIT
     }
 
     @AfterEach
-    void cleanupElasticsearch()
+    void cleanupElasticsearch() throws IOException
     {
-        var indexOps = elasticsearchOperations.indexOps(ProductDocument.class);
-        indexOps.delete();
-        indexOps.create();
+        elasticsearchClient.indices().delete(request -> request.index(ProductDocument.INDEX).ignoreUnavailable(Boolean.TRUE));
+        elasticsearchClient.indices().create(request -> request.index(ProductDocument.INDEX));
     }
 
     @AfterEach

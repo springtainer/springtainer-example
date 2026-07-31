@@ -5,9 +5,10 @@ import org.elasticsearch.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.elasticsearch.client.elc.ElasticsearchClients;
-import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.json.jackson.Jackson3JsonpMapper;
+import co.elastic.clients.transport.rest_client.RestClientTransport;
 
 @Configuration
 public class ElasticsearchConfig
@@ -20,10 +21,9 @@ public class ElasticsearchConfig
 
     @SuppressWarnings("resource")
     @Bean
-    public ElasticsearchOperations elasticsearchOperations()
+    public ElasticsearchClient elasticsearchClient()
     {
         var restClient = RestClient.builder(new HttpHost(host, port)).build();
-        var client = ElasticsearchClients.createImperative(restClient);
-        return new ElasticsearchTemplate(client);
+        return new ElasticsearchClient(new RestClientTransport(restClient, new Jackson3JsonpMapper()));
     }
 }

@@ -8,9 +8,9 @@ spring:
   sql:
     init:
       mode: always
+  mongodb:
+    uri: mongodb://${embedded.container.mongodb.host}:${embedded.container.mongodb.port}/springtainer-example
   data:
-    mongodb:
-      uri: mongodb://${embedded.container.mongodb.host}:${embedded.container.mongodb.port}/springtainer-example
     redis:
       host: ${embedded.container.redis.host}
       port: ${embedded.container.redis.port}

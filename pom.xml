@@ -3,7 +3,7 @@
 
   <groupId>com.avides.springboot.springtainer</groupId>
   <artifactId>springtainer-example</artifactId>
-  <version>1.0.0</version>
+  <version>2.0.0-RC1</version>
 
   <name>springtainer-example</name>
   <description>Runnable example application demonstrating all springtainer embedded test containers together</description>
@@ -28,24 +28,27 @@
   <properties>
     <!-- System -->
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <java.version>21</java.version>
+    <java.version>25</java.version>
     <!-- Build -->
     <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
     <maven-failsafe-plugin.version>3.5.6</maven-failsafe-plugin.version>
     <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
     <!-- Spring -->
-    <spring-boot.version>3.5.16</spring-boot.version>
+    <spring-boot.version>4.1.0</spring-boot.version>
     <!-- Other -->
-    <springtainer-rabbitmq.version>2.0.0</springtainer-rabbitmq.version>
-    <springtainer-mysql.version>2.0.0</springtainer-mysql.version>
-    <springtainer-mongodb.version>2.0.0</springtainer-mongodb.version>
-    <springtainer-redis.version>2.0.0</springtainer-redis.version>
-    <springtainer-elasticsearch.version>3.0.0</springtainer-elasticsearch.version>
-    <springtainer-mockserver.version>2.0.0</springtainer-mockserver.version>
-    <springtainer-awss3mock.version>3.0.0</springtainer-awss3mock.version>
+    <springtainer-rabbitmq.version>3.0.0-RC1</springtainer-rabbitmq.version>
+    <springtainer-mysql.version>3.0.0-RC1</springtainer-mysql.version>
+    <springtainer-mongodb.version>3.0.0-RC1</springtainer-mongodb.version>
+    <springtainer-redis.version>3.0.0-RC1</springtainer-redis.version>
+    <springtainer-elasticsearch.version>4.0.0-RC1</springtainer-elasticsearch.version>
+    <springtainer-mockserver.version>3.0.0-RC1</springtainer-mockserver.version>
+    <springtainer-awss3mock.version>4.0.0-RC1</springtainer-awss3mock.version>
     <s3.version>2.46.18</s3.version>
     <lombok.version>1.18.46</lombok.version>
+    <!-- Held at the 8.x line to match the Elasticsearch 8 servers: a 9.x client sends compatible-with=9, which an
+         8.x server rejects with media_type_header_exception. -->
+    <elasticsearch-client.version>8.19.19</elasticsearch-client.version>
     <!-- Testing -->
     <jacoco.version>0.8.15</jacoco.version>
     <awaitility.version>4.3.0</awaitility.version>
@@ -139,14 +142,30 @@
       <artifactId>spring-boot-starter-data-redis</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.springframework.data</groupId>
-      <artifactId>spring-data-elasticsearch</artifactId>
+      <groupId>co.elastic.clients</groupId>
+      <artifactId>elasticsearch-java</artifactId>
+      <version>${elasticsearch-client.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.elasticsearch.client</groupId>
+      <artifactId>elasticsearch-rest-client</artifactId>
+      <version>${elasticsearch-client.version}</version>
     </dependency>
 
     <!-- Testing -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-restclient</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-resttestclient</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -177,6 +196,7 @@
         <configuration>
           <release>${java.version}</release>
           <parameters>true</parameters>
+          <proc>full</proc>
         </configuration>
       </plugin>
       <plugin>
