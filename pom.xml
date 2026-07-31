@@ -46,9 +46,6 @@
     <springtainer-awss3mock.version>4.0.0-RC1</springtainer-awss3mock.version>
     <s3.version>2.46.18</s3.version>
     <lombok.version>1.18.46</lombok.version>
-    <!-- Held at the 8.x line to match the Elasticsearch 8 servers: a 9.x client sends compatible-with=9, which an
-         8.x server rejects with media_type_header_exception. -->
-    <elasticsearch-client.version>8.19.19</elasticsearch-client.version>
     <!-- Testing -->
     <jacoco.version>0.8.15</jacoco.version>
     <awaitility.version>4.3.0</awaitility.version>
@@ -144,12 +141,10 @@
     <dependency>
       <groupId>co.elastic.clients</groupId>
       <artifactId>elasticsearch-java</artifactId>
-      <version>${elasticsearch-client.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.elasticsearch.client</groupId>
-      <artifactId>elasticsearch-rest-client</artifactId>
-      <version>${elasticsearch-client.version}</version>
+      <groupId>co.elastic.clients</groupId>
+      <artifactId>elasticsearch-rest5-client</artifactId>
     </dependency>
 
     <!-- Testing -->
