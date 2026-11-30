@@ -216,6 +216,8 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>${maven-surefire-plugin.version}</version>
         <configuration>
+          <!-- the default "filesystem" follows the directory listing, which differs between machines (local vs. CI) -->
+          <runOrder>alphabetical</runOrder>
           <argLine>@{argLine} -Duser.timezone=Europe/Berlin</argLine>
         </configuration>
       </plugin>
