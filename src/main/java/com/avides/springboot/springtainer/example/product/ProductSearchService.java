@@ -1,31 +1,40 @@
 package com.avides.springboot.springtainer.example.product;
 
+import java.io.IOException;
 import java.util.List;
 
-import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
-import org.springframework.data.elasticsearch.core.SearchHit;
-import org.springframework.data.elasticsearch.core.query.Criteria;
-import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
 import org.springframework.stereotype.Service;
 
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch.core.search.Hit;
+
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 
 @Service
 @RequiredArgsConstructor
 public class ProductSearchService
 {
-    private final ElasticsearchOperations elasticsearchOperations;
+    private final ElasticsearchClient elasticsearchClient;
 
+    @SneakyThrows(IOException.class)
     public void index(Product product)
     {
-        var document = new ProductDocument(String.valueOf(product.getId()), product.getName(), product.getDescription());
-        elasticsearchOperations.save(document);
-        elasticsearchOperations.indexOps(ProductDocument.class).refresh();
+        var id = String.valueOf(product.getId());
+        var document = new ProductDocument(id, product.getName(), product.getDescription());
+
+        elasticsearchClient.index(request -> request.index(ProductDocument.INDEX).id(id).document(document));
+        elasticsearchClient.indices().refresh(request -> request.index(ProductDocument.INDEX));
     }
 
+    @SneakyThrows(IOException.class)
     public List<ProductDocument> search(String query)
     {
-        var criteriaQuery = new CriteriaQuery(Criteria.where("name").contains(query));
-        return elasticsearchOperations.search(criteriaQuery, ProductDocument.class).stream().map(SearchHit::getContent).toList();
+        var response = elasticsearchClient.search(
+                request -> request.index(ProductDocument.INDEX)
+                        .query(builder -> builder.wildcard(wildcard -> wildcard.field("name").value("*" + query + "*").caseInsensitive(Boolean.TRUE))),
+                ProductDocument.class);
+
+        return response.hits().hits().stream().map(Hit::source).toList();
     }
 }
